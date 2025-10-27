@@ -105,13 +105,18 @@ bytes_read++;
 return bytes_read;
 }
 
-static ssize_t device_write(struct file *filp, const char __user *buff,
-				size_t len, loff_t *off){
+static ssize_t device_write(struct file *filp, const char __user *buff, size_t len, loff_t *off) {
+    if (len > BUF_LEN)
+        len = BUF_LEN;
 
-pr_alert(" sinceras desculpas, a operacao de escrita nao e suportado.\n");
+    if (copy_from_user(msg, buff, len))
+        return -EFAULT;
 
-return -EINVAL;
+    msg[len] = '\0';  // termina a string
+    pr_info("Mensagem recebida: %s\n", msg);
+    return len;
 }
+
 
 module_init(entrada);
 module_exit(saida);
